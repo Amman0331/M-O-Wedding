@@ -1,0 +1,857 @@
+// =========================================================
+// Royal Wedding Invitation — SCSS
+// Mahdukht & Omer — Royal Prestige theme
+// =========================================================
+
+// ---------- Variables ----------
+$navy:        #070d1a;
+$navy-2:      #0b1830;
+$black:       #05060a;
+$emerald:     #0c2e24;
+$emerald-2:   #123f30;
+$gold:        #cda45e;
+$gold-light:  #f4dfa4;
+$gold-deep:   #8f6a2b;
+$cream:       #f6ecd8;
+$glow:        rgba(244, 223, 164, .35);
+
+$font-display: 'Cormorant Garamond', serif;
+$font-title:   'Cinzel', serif;
+$font-body:    'EB Garamond', serif;
+$font-arabic:  'Amiri', serif;
+
+$mobile-bp: 600px;
+
+// ---------- Mixins ----------
+@mixin glow-text($color: $gold-light, $blur: 20px, $alpha: .5) {
+  color: $color;
+  text-shadow: 0 0 $blur rgba(244, 223, 164, $alpha);
+}
+
+@mixin gold-border($width: 1px) {
+  border: $width solid $gold;
+}
+
+@mixin center-flex($dir: row) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: $dir;
+}
+
+// expose the palette as CSS custom properties too, so JS / inline
+// styles that still reference var(--gold) etc. keep working.
+:root {
+  --navy: #{$navy};
+  --navy-2: #{$navy-2};
+  --black: #{$black};
+  --emerald: #{$emerald};
+  --emerald-2: #{$emerald-2};
+  --gold: #{$gold};
+  --gold-light: #{$gold-light};
+  --gold-deep: #{$gold-deep};
+  --cream: #{$cream};
+  --glow: #{$glow};
+  --font-display: #{$font-display};
+  --font-title: #{$font-title};
+  --font-body: #{$font-body};
+  --font-arabic: #{$font-arabic};
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at 50% 0%, $navy-2 0%, $navy 45%, $black 100%);
+  color: $cream;
+  font-family: $font-body;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+
+  &.locked {
+    overflow: hidden;
+    height: 100vh;
+  }
+}
+
+::selection { background: $gold; color: $black; }
+
+// ---------- Ambient sparkle layer ----------
+#sparkleLayer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  overflow: hidden;
+}
+
+.sparkle {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, $gold-light 0%, $gold 55%, transparent 75%);
+  opacity: 0;
+  filter: blur(.2px);
+  animation: sparkleFloat linear infinite;
+}
+
+@keyframes sparkleFloat {
+  0%   { transform: translateY(0) scale(.4); opacity: 0; }
+  10%  { opacity: .9; }
+  50%  { opacity: .55; }
+  90%  { opacity: 0; }
+  100% { transform: translateY(-120vh) scale(1); opacity: 0; }
+}
+
+// ---------- Parallax backdrop pattern ----------
+#bgPattern {
+  position: fixed;
+  inset: -10%;
+  z-index: 0;
+  pointer-events: none;
+  will-change: transform;
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(205, 164, 94, .06) 0, transparent 35%),
+    radial-gradient(circle at 85% 15%, rgba(205, 164, 94, .05) 0, transparent 30%),
+    radial-gradient(circle at 50% 80%, rgba(18, 63, 48, .5) 0, transparent 45%);
+}
+
+// ================= DOOR GATE OVERLAY =================
+#gate {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: linear-gradient(180deg, #05060a 0%, #0a1122 60%, #05060a 100%);
+  perspective: 1800px;
+  transition: opacity 1.1s ease 1.4s, visibility 1.1s ease 1.4s;
+  @include center-flex();
+
+  &.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .gate-topline {
+    position: absolute;
+    top: 6%;
+    left: 0;
+    right: 0;
+    text-align: center;
+    z-index: 5;
+    font-family: $font-arabic;
+    letter-spacing: 1px;
+    font-size: clamp(20px, 6vw, 30px);
+    opacity: 0;
+    animation: fadeDown 1.4s ease .3s forwards;
+    @include glow-text($gold-light, 18px, .55);
+
+    small {
+      display: block;
+      margin-top: 6px;
+      font-family: $font-title;
+      font-size: 11px;
+      letter-spacing: 4px;
+      color: $gold;
+      text-transform: uppercase;
+      text-shadow: none;
+    }
+  }
+
+  .tap-hint {
+    position: absolute;
+    bottom: 7%;
+    left: 0;
+    right: 0;
+    text-align: center;
+    z-index: 6;
+    color: $gold-light;
+    font-family: $font-title;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    opacity: .9;
+    animation: pulseHint 2s ease-in-out infinite;
+  }
+
+  &.opened {
+    .tap-hint { display: none; }
+    .doorL { transform: rotateY(-112deg); }
+    .doorR { transform: rotateY(112deg); }
+    .reveal-names { opacity: 1; transform: scale(1); }
+  }
+}
+
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulseHint {
+  0%, 100% { opacity: .5; }
+  50%      { opacity: 1; }
+}
+
+.doorway-mask {
+  position: relative;
+  width: min(88vw, 380px);
+  height: min(76vh, 620px);
+  clip-path: url(#archClip);
+  background: #000;
+}
+
+.doorway-inner-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  clip-path: url(#archClip);
+  background: radial-gradient(ellipse at 50% 30%, rgba(244, 223, 164, .55) 0%, rgba(18, 63, 48, .65) 45%, rgba(5, 6, 10, .95) 85%);
+  text-align: center;
+  @include center-flex();
+}
+
+.reveal-names {
+  padding: 0 10%;
+  opacity: 0;
+  transform: scale(.85);
+  transition: opacity 1.2s ease .3s, transform 1.2s ease .3s;
+
+  .amp {
+    display: block;
+    font-family: $font-display;
+    font-style: italic;
+    color: $gold;
+    font-size: clamp(15px, 4vw, 20px);
+    margin: 6px 0;
+  }
+
+  h1 {
+    font-family: $font-title;
+    font-size: clamp(22px, 7vw, 34px);
+    margin: 0;
+    line-height: 1.3;
+    @include glow-text($gold-light, 22px, .6);
+  }
+}
+
+.ar-name { font-family: $font-arabic; }
+
+.door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 52%;
+  background: linear-gradient(180deg, $emerald-2 0%, $emerald 55%, #071912 100%);
+  box-shadow: inset 0 0 0 2px rgba(205, 164, 94, .5), inset 0 0 40px rgba(0, 0, 0, .6);
+  transform-style: preserve-3d;
+  transition: transform 1.9s cubic-bezier(.68, -.15, .27, 1.15);
+  z-index: 3;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 14px;
+    @include gold-border(2px);
+    box-shadow: 0 0 14px rgba(205, 164, 94, .35), inset 0 0 14px rgba(205, 164, 94, .25);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 26px;
+    opacity: .55;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(205, 164, 94, .14) 0 2px, transparent 2px 18px),
+      repeating-linear-gradient(-45deg, rgba(205, 164, 94, .14) 0 2px, transparent 2px 18px);
+  }
+
+  .door-emblem {
+    position: absolute;
+    top: 50%;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #1a5c46, #0c2e24);
+    transform: translateY(-50%);
+    font-family: $font-title;
+    color: $gold-light;
+    font-size: 18px;
+    box-shadow: 0 0 16px rgba(205, 164, 94, .5);
+    @include gold-border(2px);
+    @include center-flex();
+  }
+}
+
+.doorL {
+  left: 0;
+  transform-origin: left center;
+  .door-emblem { right: -23px; }
+}
+
+.doorR {
+  right: 0;
+  transform-origin: right center;
+  .door-emblem { left: -23px; }
+}
+
+// Arch clip svg holder
+#svgDefs { position: absolute; width: 0; height: 0; }
+
+// ================= GENERAL SECTION STYLES =================
+section {
+  position: relative;
+  z-index: 2;
+  padding: 70px 20px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.ornament-corner {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  opacity: .75;
+  pointer-events: none;
+}
+.oc-tl { top: 10px; left: 10px; }
+.oc-tr { top: 10px; right: 10px; transform: scaleX(-1); }
+.oc-bl { bottom: 10px; left: 10px; transform: scaleY(-1); }
+.oc-br { bottom: 10px; right: 10px; transform: scale(-1, -1); }
+
+.frame-box {
+  position: relative;
+  padding: 34px 20px;
+  background: linear-gradient(180deg, rgba(18, 63, 48, .35), rgba(5, 6, 10, .55));
+  box-shadow: 0 0 0 6px rgba(5, 6, 10, .4), 0 0 30px rgba(205, 164, 94, .08);
+  @include gold-border();
+}
+
+.eyebrow {
+  display: block;
+  text-align: center;
+  font-family: $font-title;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: $gold;
+  font-size: 11px;
+  margin-bottom: 14px;
+
+  &::before, &::after {
+    content: '✦';
+    margin: 0 10px;
+    color: $gold-deep;
+  }
+}
+
+.fade-in {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 1s ease, transform 1s ease;
+
+  &.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+h2.section-title {
+  font-family: $font-title;
+  text-align: center;
+  font-size: clamp(22px, 6vw, 30px);
+  letter-spacing: 2px;
+  margin: 0 0 8px;
+  @include glow-text($gold-light, 18px, .25);
+}
+
+.divider {
+  width: 120px;
+  height: 1px;
+  margin: 16px auto 26px;
+  position: relative;
+  background: linear-gradient(90deg, transparent, $gold, transparent);
+
+  &::after {
+    content: '❖';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    color: $gold;
+    background: $navy;
+    padding: 0 8px;
+    font-size: 13px;
+  }
+}
+
+// ---- Bismillah ----
+#bismillah {
+  text-align: center;
+  padding-top: 56px;
+
+  .arabic-line {
+    font-family: $font-arabic;
+    font-size: clamp(26px, 8vw, 38px);
+    margin: 0 0 10px;
+    @include glow-text($gold-light, 20px, .4);
+  }
+
+  .arabic-sub {
+    font-family: $font-body;
+    font-style: italic;
+    color: $cream;
+    opacity: .75;
+    font-size: 14px;
+  }
+}
+
+// ---- Hero names ----
+#heroNames {
+  text-align: center;
+
+  .also-known {
+    font-family: $font-display;
+    font-style: italic;
+    color: $gold;
+    font-size: 15px;
+    letter-spacing: 1px;
+  }
+
+  .couple-names {
+    font-family: $font-title;
+    font-size: clamp(30px, 9vw, 46px);
+    margin: 10px 0;
+    line-height: 1.35;
+    @include glow-text($gold-light, 26px, .45);
+  }
+
+  .amp-divider {
+    display: block;
+    font-family: $font-display;
+    font-style: italic;
+    color: $gold;
+    font-size: clamp(20px, 6vw, 28px);
+    margin: 2px 0;
+  }
+
+  .invite-text {
+    text-align: center;
+    font-size: 17px;
+    line-height: 1.85;
+    color: $cream;
+    opacity: .92;
+    max-width: 480px;
+    margin: 24px auto 0;
+  }
+}
+
+// ---- Scratch card ----
+#scratchWrap { text-align: center; }
+
+.scratch-card {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  height: 200px;
+  margin: 20px auto 0;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 0 24px rgba(205, 164, 94, .15);
+  @include gold-border();
+}
+
+.scratch-reveal {
+  position: absolute;
+  inset: 0;
+  flex-direction: column;
+  background: radial-gradient(ellipse at center, #163f30 0%, #0a1a14 100%);
+  @include center-flex(column);
+
+  .lbl {
+    font-family: $font-title;
+    color: $gold;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .date {
+    font-family: $font-title;
+    color: $gold-light;
+    font-size: clamp(22px, 7vw, 30px);
+    margin: 8px 0;
+    text-shadow: 0 0 16px rgba(244, 223, 164, .5);
+  }
+
+  .sub {
+    font-family: $font-display;
+    font-style: italic;
+    color: $cream;
+    font-size: 14px;
+  }
+}
+
+.scratch-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  touch-action: none;
+  cursor: grab;
+}
+
+.scratch-hint {
+  margin-top: 14px;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: $gold;
+  opacity: .8;
+}
+
+.reveal-btn {
+  margin-top: 16px;
+  background: transparent;
+  color: $gold-light;
+  font-family: $font-title;
+  letter-spacing: 2px;
+  font-size: 11px;
+  text-transform: uppercase;
+  padding: 10px 22px;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: .3s;
+  @include gold-border();
+
+  &:hover {
+    background: $gold;
+    color: $black;
+  }
+}
+
+// ---- Countdown ----
+#countdown { text-align: center; }
+
+.cd-grid {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+.cd-cell {
+  width: 74px;
+  padding: 14px 0;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(205, 164, 94, .09), rgba(0, 0, 0, .25));
+  @include gold-border();
+
+  .num {
+    font-family: $font-title;
+    font-size: 26px;
+    color: $gold-light;
+    text-shadow: 0 0 14px rgba(244, 223, 164, .5);
+  }
+
+  .lbl {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: $gold;
+    margin-top: 4px;
+  }
+}
+
+// ---- Music button ----
+#musicBtn {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 60;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(6, 10, 16, .7);
+  color: $gold-light;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 0 14px rgba(205, 164, 94, .25);
+  @include gold-border();
+  @include center-flex();
+
+  svg { width: 20px; height: 20px; }
+
+  &.playing {
+    animation: musicPulse 1.8s ease-in-out infinite;
+  }
+}
+
+@keyframes musicPulse {
+  0%, 100% { box-shadow: 0 0 10px rgba(205, 164, 94, .25); }
+  50%      { box-shadow: 0 0 22px rgba(205, 164, 94, .65); }
+}
+
+// ---- Event cards ----
+.event-card {
+  position: relative;
+  margin-top: 22px;
+  padding: 26px 20px;
+  border-radius: 10px;
+  background: linear-gradient(160deg, rgba(18, 63, 48, .4), rgba(6, 10, 16, .6));
+  text-align: center;
+  overflow: hidden;
+  @include gold-border();
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: .06;
+    pointer-events: none;
+    background-image: repeating-radial-gradient(circle at 50% 0%, $gold 0 1px, transparent 2px 26px);
+  }
+
+  .event-icon { font-size: 28px; margin-bottom: 6px; }
+
+  .event-title {
+    font-family: $font-title;
+    color: $gold-light;
+    font-size: 22px;
+    letter-spacing: 1px;
+  }
+
+  .event-inshallah {
+    font-family: $font-display;
+    font-style: italic;
+    color: $gold;
+    font-size: 13px;
+    letter-spacing: 1px;
+    margin: 4px 0 2px;
+  }
+
+  .event-date {
+    font-size: 15px;
+    color: $cream;
+    margin-bottom: 14px;
+  }
+
+  .event-times {
+    display: flex;
+    justify-content: center;
+    gap: 26px;
+    flex-wrap: wrap;
+  }
+
+  .event-time-item {
+    .t-label {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: $gold;
+      margin-bottom: 4px;
+    }
+
+    .t-value {
+      font-family: $font-title;
+      font-size: 18px;
+      color: $gold-light;
+    }
+  }
+}
+
+// ---- Venue ----
+#venue {
+  text-align: center;
+
+  .venue-name-ar {
+    font-family: $font-arabic;
+    font-size: 26px;
+    color: $gold-light;
+    margin: 6px 0;
+  }
+
+  .venue-addr {
+    font-size: 15px;
+    color: $cream;
+    opacity: .9;
+    margin-bottom: 22px;
+  }
+}
+
+.maps-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: $black;
+  background: linear-gradient(180deg, $gold-light, $gold);
+  font-family: $font-title;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 13px 26px;
+  border-radius: 30px;
+  box-shadow: 0 0 18px rgba(205, 164, 94, .35);
+  transition: transform .25s ease;
+  @include gold-border();
+
+  &:active { transform: scale(.97); }
+}
+
+// ---- Hosted / RSVP / Looking forward ----
+.host-line { text-align: center; }
+
+.host-name {
+  font-family: $font-title;
+  font-size: 24px;
+  color: $gold-light;
+  margin-top: 8px;
+}
+
+.name-list {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0 0;
+  text-align: center;
+  columns: 1;
+
+  li {
+    font-size: 16px;
+    color: $cream;
+    padding: 10px 0;
+    position: relative;
+
+    &:not(:last-child)::after {
+      content: '';
+      display: block;
+      width: 60px;
+      height: 1px;
+      margin: 10px auto 0;
+      background: linear-gradient(90deg, transparent, rgba(205, 164, 94, .5), transparent);
+    }
+  }
+}
+
+.names-columns {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+
+  @media (min-width: $mobile-bp) {
+    flex-direction: row;
+    gap: 0;
+  }
+}
+
+.names-col {
+  flex: 1;
+  min-width: 0;
+
+  & + & {
+    border-top: 1px solid rgba(205, 164, 94, .35);
+    padding-top: 30px;
+
+    @media (min-width: $mobile-bp) {
+      border-top: none;
+      border-left: 1px solid rgba(205, 164, 94, .35);
+      padding-top: 0;
+      padding-left: 30px;
+      margin-left: 30px;
+    }
+  }
+}
+
+// ---- WhatsApp ----
+.wa-wrap { text-align: center; }
+
+.wa-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #1c5c3f;
+  color: $cream;
+  padding: 13px 24px;
+  border-radius: 30px;
+  text-decoration: none;
+  font-family: $font-title;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  box-shadow: 0 0 18px rgba(28, 92, 63, .5);
+  @include gold-border();
+
+  svg { width: 18px; height: 18px; fill: $cream; }
+}
+
+#waFloat {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  z-index: 60;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #1c5c3f;
+  box-shadow: 0 0 16px rgba(28, 92, 63, .6);
+  text-decoration: none;
+  @include gold-border();
+  @include center-flex();
+
+  svg { width: 24px; height: 24px; fill: $cream; }
+}
+
+// ---- Final blessing ----
+#finalBlessing {
+  text-align: center;
+  padding-bottom: 90px;
+
+  .floral-flourish {
+    width: 120px;
+    margin: 0 auto 18px;
+    display: block;
+    opacity: .9;
+  }
+
+  .dua-ar {
+    font-family: $font-arabic;
+    font-size: 22px;
+    color: $gold-light;
+    line-height: 1.9;
+  }
+
+  .dua-en {
+    font-family: $font-display;
+    font-style: italic;
+    color: $cream;
+    font-size: 15px;
+    margin-top: 12px;
+    opacity: .9;
+  }
+
+  .signoff {
+    margin-top: 30px;
+    font-family: $font-title;
+    color: $gold;
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+}
+
+footer {
+  text-align: center;
+  padding: 24px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: $gold-deep;
+  opacity: .7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: .001ms !important;
+    transition-duration: .2s !important;
+  }
+}
